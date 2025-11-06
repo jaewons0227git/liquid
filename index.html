@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liquid Glass Effect (Single File)</title>
+    <style>
+        /* CSS 시작 */
+        :root {
+            --glass-blur: 12px; /* 유리 블러 강도 */
+            --glass-bg-color: rgba(255, 255, 255, 0.15); /* 유리 배경색 */
+            --glass-border-color: rgba(255, 255, 255, 0.3); /* 유리 테두리색 */
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            /* 대비를 위해 멋진 배경을 설정합니다 */
+            background: linear-gradient(135deg, #4c407a 0%, #2098b6 100%); 
+            overflow: hidden; 
+            font-family: system-ui, sans-serif;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 🖼️ 배경 왜곡을 위한 SVG 필터 (화면에 보이지 않게 처리) */
+        .svg-filters {
+            position: absolute;
+            width: 0;
+            height: 0;
+        }
+
+        /* 💳 유리 카드 스타일 */
+        .glass-card {
+            position: relative;
+            padding: 40px;
+            border-radius: 30px;
+            width: 300px;
+            text-align: center;
+            
+            /* 🌟 핵심: 배경 블러 (프로스팅 효과) */
+            background: var(--glass-bg-color); 
+            backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+            
+            /* 깊이감 및 테두리 */
+            border: 1px solid var(--glass-border-color); 
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2); 
+            
+            /* 🌊 리퀴드(굴절) 효과 적용 (SVG 필터 사용) */
+            /* 브라우저에 따라 다르게 보일 수 있습니다. Chrome/Safari에 최적화 */
+            filter: url(#liquid-glass-filter);
+            transition: transform 0.3s ease; /* 호버 애니메이션을 위한 트랜지션 */
+        }
+
+        /* 마우스 오버 시 약간의 줌 효과 */
+        .glass-card:hover {
+            transform: scale(1.05);
+        }
+
+        .glass-card h2 {
+            margin-top: 0;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+        
+        /* 💎 버튼 스타일 */
+        .glass-card button {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+            transition: background 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-card button:hover {
+            background: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+        }
+        /* CSS 끝 */
+    </style>
+</head>
+<body>
+
+    <svg class="svg-filters">
+        <filter id="liquid-glass-filter">
+            <feTurbulence type="fractalNoise" baseFrequency="0.005 0.05" 
+                          numOctaves="3" result="turbulence" seed="0" />
+            
+            <feDisplacementMap in2="turbulence" in="SourceGraphic" 
+                               scale="15" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </svg>
+
+    <div class="glass-card">
+        <h2>Liquid Glass UI</h2>
+        <p>
+            아이폰의 새로운 디자인에서 영감을 받은 액체 유리 효과입니다. 
+            배경의 왜곡과 흐림을 확인해보세요.
+        </p>
+        <button>멋진 효과!</button>
+    </div>
+
+    <script>
+        const turbulence = document.querySelector('#liquid-glass-filter feTurbulence');
+        let frequencyX = 0.005; // X축 주파수 (느리게 움직이도록)
+        let frequencyY = 0.05;  // Y축 주파수
+        let speed = 0.00005; // 애니메이션 속도
+
+        function animateTurbulence(time) {
+            // 시간에 따라 X축 주파수만 미세하게 변경하여 '흐르는' 느낌을 줍니다.
+            frequencyX = 0.005 + Math.sin(time * speed) * 0.002; 
+            
+            turbulence.setAttribute('baseFrequency', `${frequencyX} ${frequencyY}`); 
+            
+            requestAnimationFrame(animateTurbulence);
+        }
+        
+        // 애니메이션 시작
+        requestAnimationFrame(animateTurbulence);
+    </script>
+
+</body>
+</html>
